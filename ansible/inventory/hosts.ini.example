@@ -1,0 +1,24 @@
+# hosts.ini.example
+# --------------------------------------------------------------------
+# This is a SAMPLE inventory so you can see the expected structure.
+# In normal use you do NOT edit this — Terraform generates the real
+# `hosts.ini` in this folder with live IP addresses after `apply`.
+#
+# If you ever need to run Ansible WITHOUT Terraform, copy this to
+# `hosts.ini` and replace the placeholder values.
+# --------------------------------------------------------------------
+
+[bastion]
+BASTION_PUBLIC_IP ansible_user=ubuntu
+
+[web]
+WEB1_PRIVATE_IP ansible_user=ubuntu
+WEB2_PRIVATE_IP ansible_user=ubuntu
+
+[web:vars]
+# Tunnel SSH to the private web hosts through the bastion.
+ansible_ssh_common_args='-o StrictHostKeyChecking=no -o ProxyCommand="ssh -i ~/.ssh/ha3tier_key -W %h:%p -q -o StrictHostKeyChecking=no ubuntu@BASTION_PUBLIC_IP"'
+rds_endpoint=YOUR_RDS_ENDPOINT
+rds_port=3306
+db_name=appdb
+db_user=admin

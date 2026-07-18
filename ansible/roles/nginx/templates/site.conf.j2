@@ -1,0 +1,17 @@
+# site.conf.j2
+# --------------------------------------------------------------------
+# WHAT: The Nginx server block (virtual host) for our app.
+# WHY : Tells Nginx to listen on port 80 and serve files from our
+#       web_root. Kept minimal because we serve a single static page.
+# --------------------------------------------------------------------
+server {
+    listen 80 default_server;      # accept HTTP on port 80.
+    server_name _;                 # match any hostname (the ALB sends by IP).
+
+    root {{ web_root }};           # serve files from our web root.
+    index index.html;             # default file to serve.
+
+    location / {
+        try_files $uri $uri/ =404; # serve the requested file, or return 404.
+    }
+}

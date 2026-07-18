@@ -1,0 +1,62 @@
+# roles/nginx/tasks/main.yml
+# --------------------------------------------------------------------
+# WHAT: Installs Nginx, deploys the sample app, wires up the server
+#       block, removes the default site, and ensures Nginx is running.
+# WHY : This turns a bare server into a working web server serving our
+#       page — the "deploy the application" requirement.
+# --------------------------------------------------------------------
+
+- name: Install Nginx
+  ansible.builtin.apt:
+    name: nginx
+    state: present
+  # WHY: the web-server software itself.
+
+- name: Create the web root directory
+  ansible.builtin.file:
+    path: "{{ web_root }}"
+    state: directory
+    owner: www-data        # the user Nginx runs as on Ubuntu.
+    group: www-data
+    mode: "0755"
+  # WHY: a dedicated folder keeps our site separate from Nginx defaults.
+
+- name: Deploy the sample web page from a template
+  ansible.builtin.template:
+    src: index.html.j2               # template in this role's templates/ dir.
+    dest: "{{ web_root }}/index.html"
+    owner: www-data
+    group: www-data
+    mode: "0644"
+  # WHY: renders the page with THIS server's hostname/IP so you can SEE
+  #      the load balancer alternating between servers.
+
+- name: Configure the Nginx server block
+  ansible.builtin.template:
+    src: site.conf.j2
+    dest: "/etc/nginx/sites-available/{{ nginx_site_name }}"
+    mode: "0644"
+  notify: reload nginx     # if this file changes, trigger the reload handler.
+  # WHY: tells Nginx to serve OUR web_root on port 80.
+
+- name: Enable our site (symlink into sites-enabled)
+  ansible.builtin.file:
+    src: "/etc/nginx/sites-available/{{ nginx_site_name }}"
+    dest: "/etc/nginx/sites-enabled/{{ nginx_site_name }}"
+    state: link
+  notify: reload nginx
+  # WHY: Nginx only loads sites that are symlinked into sites-enabled.
+
+- name: Remove the default Nginx site
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: reload nginx
+  # WHY: the default "Welcome to nginx" page would otherwise clash on port 80.
+
+- name: Ensure Nginx is started and enabled at boot
+  ansible.builtin.service:
+    name: nginx
+    state: started         # start it now.
+    enabled: yes           # and start automatically after a reboot.
+  # WHY: the service must be running for the ALB health check to pass.

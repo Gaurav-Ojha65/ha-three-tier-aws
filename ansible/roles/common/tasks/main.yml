@@ -1,0 +1,20 @@
+# roles/common/tasks/main.yml
+# --------------------------------------------------------------------
+# WHAT: Baseline tasks run on every web server before anything else.
+# WHY : A fresh Ubuntu box has a stale package index; updating it first
+#       prevents "package not found" errors when installing Nginx etc.
+# --------------------------------------------------------------------
+
+- name: Update the apt package cache
+  ansible.builtin.apt:
+    update_cache: yes        # equivalent to `apt-get update`.
+    cache_valid_time: 3600   # skip the update if it ran within the last hour.
+  # WHY: ensures later installs pull the latest package metadata.
+
+- name: Install common utility packages
+  ansible.builtin.apt:
+    name:
+      - curl                 # handy for testing HTTP endpoints from the server.
+      - unzip
+      - ca-certificates
+    state: present           # install if missing; do nothing if already present.

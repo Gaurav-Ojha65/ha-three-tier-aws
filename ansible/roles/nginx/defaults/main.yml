@@ -1,0 +1,10 @@
+# roles/nginx/defaults/main.yml
+# --------------------------------------------------------------------
+# WHAT: Default variables for the nginx role (lowest priority; easy to
+#       override from group_vars or the command line).
+# WHY : Keeps file paths in one place so the tasks and templates stay
+#       tidy and consistent.
+# --------------------------------------------------------------------
+
+web_root: /var/www/ha3tier   # where the site's files live.
+nginx_site_name: ha3tier     # filename of our Nginx server-block config.

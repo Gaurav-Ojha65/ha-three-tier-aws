@@ -1,0 +1,38 @@
+<!-- index.html.j2
+     ---------------------------------------------------------------
+     WHAT: The sample web page, rendered per-server by Ansible.
+     WHY : It prints THIS server's hostname and private IP, so when you
+           refresh the ALB URL you can watch traffic hit different
+           servers — visual proof of load balancing / high availability.
+     Jinja2 expressions ({{ ... }}) are filled in by Ansible facts.
+     --------------------------------------------------------------- -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ app_name }}</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #0f172a; color: #e2e8f0; }
+    .card { max-width: 640px; margin: 12vh auto; background: #111827; padding: 2rem 2.5rem;
+            border-radius: 16px; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+    h1 { margin-top: 0; color: #38bdf8; }
+    code { background: #1f2937; padding: .15rem .4rem; border-radius: 6px; }
+    .row { margin: .4rem 0; }
+    .ok { color: #4ade80; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>{{ app_name }} ✅</h1>
+    <p class="ok">Deployed automatically by Ansible on Nginx.</p>
+
+    <!-- ansible_hostname and ansible_default_ipv4 come from gathered facts. -->
+    <div class="row">Served by host: <code>{{ ansible_hostname }}</code></div>
+    <div class="row">Private IP: <code>{{ ansible_default_ipv4.address }}</code></div>
+    <div class="row">Database endpoint: <code>{{ rds_endpoint | default('n/a') }}</code></div>
+
+    <p>Refresh a few times — the load balancer rotates between servers in different Availability Zones.</p>
+  </div>
+</body>
+</html>

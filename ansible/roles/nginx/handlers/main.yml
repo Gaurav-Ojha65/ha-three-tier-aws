@@ -1,0 +1,12 @@
+# roles/nginx/handlers/main.yml
+# --------------------------------------------------------------------
+# WHAT: Handlers are tasks that run ONLY when "notified" by a change.
+# WHY : We reload Nginx once at the end if (and only if) its config
+#       actually changed — this avoids needless restarts while still
+#       applying new settings.
+# --------------------------------------------------------------------
+
+- name: reload nginx
+  ansible.builtin.service:
+    name: nginx
+    state: reloaded        # graceful reload (does not drop live connections).

@@ -1,0 +1,46 @@
+# terraform.tfvars.example
+# --------------------------------------------------------------------
+# HOW TO USE:
+#   1. Copy this file to `terraform.tfvars`:
+#        cp terraform.tfvars.example terraform.tfvars
+#   2. Fill in the REQUIRED values marked "REPLACE_..." below.
+#   3. NEVER commit terraform.tfvars — it holds your DB password.
+#      (.gitignore already excludes it.)
+#
+# Anything you leave out falls back to the defaults in variables.tf.
+# --------------------------------------------------------------------
+
+# ----- General -----
+aws_region   = "us-east-1"
+project_name = "ha-3tier"
+environment  = "dev"
+
+# ----- Networking (defaults match the architecture diagram) -----
+vpc_cidr             = "172.16.0.0/16"
+public_subnet_cidrs  = ["172.16.1.0/24", "172.16.2.0/24"]
+private_subnet_cidrs = ["172.16.11.0/24", "172.16.12.0/24"]
+one_nat_per_az       = true # set false to save money (single shared NAT)
+
+# ----- Compute -----
+instance_type      = "t3.micro"
+web_instance_count = 2
+ssh_user           = "ubuntu"
+
+# Paths to YOUR ssh key pair. Generate it first:
+#   ssh-keygen -t ed25519 -f ~/.ssh/ha3tier_key -C "ha-3tier"
+public_key_path      = "~/.ssh/ha3tier_key.pub"
+ssh_private_key_path = "~/.ssh/ha3tier_key"
+
+# REQUIRED: lock SSH into the bastion down to YOUR ip. Find it with:
+#   curl ifconfig.me
+# Then append /32, e.g. "203.0.113.10/32".
+allowed_ssh_cidr = "REPLACE_WITH_YOUR_IP/32"
+
+# ----- Database (Amazon RDS MySQL) -----
+db_name           = "appdb"
+db_username       = "admin"
+# REQUIRED: choose a strong password (min 8 chars). Keep it secret.
+db_password       = "REPLACE_WITH_A_STRONG_PASSWORD"
+db_instance_class = "db.t3.micro"
+db_engine_version = "8.0"
+db_multi_az       = false # set true for DB high availability (costs more)

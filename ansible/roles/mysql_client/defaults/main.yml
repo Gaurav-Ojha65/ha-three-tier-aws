@@ -1,0 +1,8 @@
+# roles/mysql_client/defaults/main.yml
+# --------------------------------------------------------------------
+# WHAT: Defaults for the mysql_client role.
+# WHY : rds_port is normally supplied by the Terraform-generated
+#       inventory; this default keeps the role working even if it isn't.
+# --------------------------------------------------------------------
+
+rds_port: 3306

@@ -1,0 +1,38 @@
+# roles/mysql_client/tasks/main.yml
+# --------------------------------------------------------------------
+# WHAT: Installs the MySQL client and verifies the web server can reach
+#       the Amazon RDS MySQL database.
+# WHY : Satisfies "install MySQL client packages and verify connectivity
+#       to the RDS instance". The check runs `SELECT 1` and reports
+#       success/failure WITHOUT aborting the whole play.
+# --------------------------------------------------------------------
+
+- name: Install the MySQL client package
+  ansible.builtin.apt:
+    name: default-mysql-client   # Ubuntu's MySQL/MariaDB command-line client.
+    state: present
+  # WHY: gives the server the `mysql` command used to talk to RDS.
+
+# --- Only run the connectivity test if a DB password was provided ---
+- name: Test connectivity to the RDS MySQL database
+  ansible.builtin.command: >
+    mysql
+    -h {{ rds_endpoint }}
+    -P {{ rds_port }}
+    -u {{ db_user }}
+    -p{{ db_password }}
+    -e "SELECT 1;"
+  register: db_check        # capture the result (return code, output).
+  changed_when: false       # this is a read-only check, never a "change".
+  failed_when: false        # do NOT abort the play if the DB is unreachable.
+  no_log: true              # hide the command — it contains the password!
+  when: db_password | length > 0
+  # WHY: proves the web-tier -> DB security-group path works end to end.
+
+- name: Show the database connectivity result
+  ansible.builtin.debug:
+    msg: >-
+      {{ 'DB connection OK — SELECT 1 succeeded.'
+         if (db_check.rc | default(1)) == 0
+         else 'DB check skipped or FAILED. If you passed db_password, verify the RDS endpoint and that the DB security group allows the web tier.' }}
+  # WHY: gives you a clear, human-readable pass/fail line in the output.

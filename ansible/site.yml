@@ -1,0 +1,23 @@
+# site.yml
+# --------------------------------------------------------------------
+# WHAT: The main playbook. It targets the [web] group and applies three
+#       roles in order: common -> nginx -> mysql_client.
+# WHY : Splitting the work into roles keeps things organised and
+#       reusable. We run against the private web servers only — the
+#       bastion is just a jump host and needs no configuration.
+# --------------------------------------------------------------------
+
+- name: Configure web application servers
+  hosts: web           # only the private web instances.
+  become: true         # run tasks with sudo (needed to install packages).
+  gather_facts: true   # collect system info (OS family, hostname, IP) for the roles.
+
+  roles:
+    # 1) Baseline setup: refresh the package cache, install basics.
+    - role: common
+
+    # 2) Install & configure Nginx and deploy the sample web app.
+    - role: nginx
+
+    # 3) Install the MySQL client and verify it can reach the RDS DB.
+    - role: mysql_client

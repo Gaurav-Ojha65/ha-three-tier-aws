@@ -1,0 +1,17 @@
+# group_vars/all.yml
+# --------------------------------------------------------------------
+# WHAT: Variables available to ALL hosts in every play.
+# WHY : A central place for settings the roles need. Secrets (the DB
+#       password) are NOT stored here in plaintext — you pass the
+#       password at runtime or via ansible-vault (see the README).
+# --------------------------------------------------------------------
+
+# The DB password. Left empty on purpose. Provide it at run time:
+#   ansible-playbook site.yml -e "db_password=YOURPASS"
+# ...or better, encrypt it with ansible-vault. If it stays empty the
+# database-connectivity check is SKIPPED (not failed), so the rest of
+# the configuration still succeeds.
+db_password: ""
+
+# Friendly name shown on the sample web page (purely cosmetic).
+app_name: "Highly Available 3-Tier App"
