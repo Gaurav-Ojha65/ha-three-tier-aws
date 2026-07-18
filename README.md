@@ -15,7 +15,7 @@ Provision a secure, highly available **three-tier** AWS environment with **Terra
 7. [Terraform: Initialize & Deploy](#7-terraform-initialize--deploy)
 8. [Ansible: Configure & Deploy the App](#8-ansible-configure--deploy-the-app)
 9. [Deployment Verification](#9-deployment-verification)
-10. [Screenshots to Capture](#10-screenshots-to-capture-for-your-submission)
+10. [Project Demonstration](#10-project-demonstration)
 11. [Tear Down (avoid charges)](#11-tear-down-avoid-charges)
 12. [Challenges / Issues Encountered](#12-challenges--issues-encountered)
 13. [Cost & Security Notes](#13-cost--security-notes)
@@ -348,7 +348,7 @@ This screenshot shows the security groups created for the project. Separate secu
 This screenshot shows the EC2 instances created using Terraform, including one Bastion Host in the public subnet and two web servers deployed in private subnets across different Availability Zones.
 
 ## Application Load Balancer
-![Application Load Balancer](<Console_Image/Application Load Balancer.png>) ![Load Balancer](<Console_Image/Load Balancer Detai.png>)
+![Application Load Balancer](<Console_Image/Application Load Balancer.png>) ![Load Balancer](<Console_Image/Load Balancer Detail.png>)
 
 This screenshot shows the Application Load Balancer created using Terraform. It is an Internet-facing Application Load Balancer that distributes incoming HTTP traffic across the two web servers deployed in different Availability Zones, ensuring high availability and load balancing.
 
@@ -422,9 +422,72 @@ Real snags you may hit, and how this project handles or avoids them:
 
 ---
 
+## 14. Future Enhancements
+
+The current project provides a highly available three-tier AWS infrastructure using Terraform and Ansible. The following enhancements can further improve the solution for production environments.
+
+### 1. Auto Scaling Group (ASG)
+
+- Replace standalone EC2 instances with an Auto Scaling Group.
+- Automatically launch or terminate instances based on CPU utilization or traffic.
+- Improve application availability and scalability.
+
+### 2. HTTPS using AWS Certificate Manager (ACM)
+
+- Secure the Application Load Balancer with SSL/TLS certificates.
+- Redirect all HTTP traffic to HTTPS.
+- Improve application security and user trust.
+
+### 3. Domain Integration with Route 53
+
+- Register and configure a custom domain.
+- Route traffic through Amazon Route 53.
+- Enable DNS-based routing and easier application access.
+
+### 4. AWS WAF Integration
+
+- Protect the application from common web attacks.
+- Block malicious requests such as SQL Injection and Cross-Site Scripting (XSS).
+- Improve overall application security.
+
+### 5. Monitoring and Alerting
+
+- Integrate Amazon CloudWatch for monitoring EC2, ALB, and RDS.
+- Configure CloudWatch Alarms for CPU utilization, memory usage, and storage.
+- Send notifications using Amazon SNS.
+
+### 6. CI/CD Pipeline
+
+- Automate infrastructure deployment using GitHub Actions or Jenkins.
+- Automatically validate Terraform configuration.
+- Deploy infrastructure and configure servers with minimal manual intervention.
+
+### 7. Remote Terraform Backend
+
+- Store Terraform state securely in an Amazon S3 bucket.
+- Enable state locking using DynamoDB.
+- Support collaborative infrastructure management.
+
+### 8. Secrets Management
+
+- Store database passwords and sensitive configuration in AWS Secrets Manager or AWS Systems Manager Parameter Store.
+- Eliminate hardcoded credentials from configuration files.
+
+### 9. Containerization
+
+- Containerize the application using Docker.
+- Deploy containers using Amazon ECS or Amazon EKS.
+- Improve portability and scalability.
+
+### 10. Cost Optimization
+
+- Implement automatic shutdown of non-production resources.
+- Use AWS Cost Explorer and Budgets for cost monitoring.
+- Optimize resource utilization to reduce operational costs.
+
 ---
 
-## 14. Author
+## 15. Author
 
 **Name:** Gaurav Ojha
 
